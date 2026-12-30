@@ -6,6 +6,7 @@ One page that shows how five security projects connect and what they achieved, w
 
 - **Overview:** the projects, six headline figures, and the attack techniques covered
 - **Demo:** six steps for a live audience, with two replays. [`DEMO.md`](DEMO.md) has the script and likely questions
+- **Without JavaScript:** the overview still shows everything; only the demo and the details need it
 - **Works offline:** it is one file that loads nothing from elsewhere
 
 ## Where the figures come from
@@ -31,6 +32,7 @@ It needs Python 3.10 or newer, and nothing else:
 ```bash
 python build.py              # Clones the projects into .repos/ and writes site/index.html
 python build.py --repos ..   # Uses clones you already have, at their current commits
+python preview.py            # Optional: the picture shown with links to the page. Needs Playwright
 ```
 
 To test it:

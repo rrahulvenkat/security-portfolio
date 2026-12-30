@@ -19,7 +19,7 @@ About five minutes. Open the page, press **Start demo**, and move on with → or
 
 **3. An AI agent gets stopped (60 seconds).** "This is a real AI, handling a made-up support ticket. An instruction is hidden in the ticket, and the AI follows it. It asks for a confidential payroll ticket. The answer is no, because its task never included that ticket. We don't rely on the AI to notice the trick."
 
-**4. When AI is worth paying for (45 seconds).** "I gave the same log to simple rules and to an AI. Both got everything right, but the rules took a hundredth of a second and cost nothing. Without checks on its answers, the AI missed a quarter of the attempts. So: rules first, and AI only where rules can't do the job."
+**4. When AI is worth paying for (45 seconds).** "I gave the same log to simple rules and to an AI. Both got everything right, but the rules took a hundredth of a second and cost nothing. Without checks on its answers, the AI missed a quarter of the attempts, and only 44% of what it flagged was right. So: rules first, and AI only where rules can't do the job."
 
 **5. What is covered (30 seconds).** "These are the stages of an attack, from the list the industry uses. Dark means caught in real data. Light means built, but not yet proven. The stages with nothing are listed too." Click a technique if someone asks about it.
 

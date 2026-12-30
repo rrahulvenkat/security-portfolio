@@ -23,14 +23,16 @@ def figures(data) -> list[Figure]:
 
 def test_every_figure_is_in_the_line_it_links_to(repos):
     found = figures(read_all(repos, NAMES))
-    assert len(found) == 12
+    assert len(found) == 13
     for figure in found:
         repo, commit, path, line = re.fullmatch(r"https://github\.com/rrahulvenkat/([\w-]+)/blob/(\w+)/([^?#]+)(?:\?plain=1)?#L(\d+)", figure.source).groups()
         text = subprocess.check_output(["git", "-C", repos / repo, "show", f"{commit}:{path}"], text=True).splitlines()[int(line) - 1]
         if re.fullmatch(r"\d+ of \d+", figure.value) and "runs fell" not in figure.label and "trick" not in figure.label:
             assert all(number in re.findall(r"\d+", text) for number in figure.value.split(" of ")), (figure, text)
-        elif figure.value in ("0.01 s", "76"):
+        elif figure.value == "76":
             assert figure.value in text
+        elif " vs " in figure.value:
+            assert "| Attempt precision | 100.0% | 100.0% | 43.9% |" in text and figure.value == "100% vs 44%"
 
 def test_counted_figures(repos):
     """The figures that are added up from a file, counted here in another way."""
@@ -40,11 +42,13 @@ def test_counted_figures(repos):
         assert data["coverage"]["figure"].value == str(len({t["techniqueID"] for t in layer["techniques"]}))
         assert data["coverage"]["figure"].note.startswith(f"{sum(t['color'] == '#41ab5d' for t in layer['techniques'])} of them")
     assert data["injection"]["figure"].value == "1 of 315" and data["storage"]["figure"].value == f"{1 - 9883 / 70330:.0%}"
+    assert "in a list of 185 to check" in data["hunting"]["figure"].note
     assert data["agent"]["figure"].value == "1 of 3" and data["agent"]["asked_for"] == "TKT-2001"
 
 @pytest.mark.parametrize("repo, path, old, new, part, value", [
     ("log-detection-engine", "results/REAL_DATA.md", "| 11 of 11 |", "| 9 of 11 |", "ssh", "9 of 11"),
-    ("ssh-detection-eval", "results/REPORT.md", "| 0.01 s |", "| 0.02 s |", "rules_or_ai", "0.02 s"),
+    ("ssh-detection-eval", "results/REPORT.md", "| 43.9% |", "| 60.2% |", "rules_or_ai", "100% vs 60%"),
+    ("security-data-lake", "results/TUNING.md", "| 2,126 | 185 | 10 | 10 of 11 |", "| 2,126 | 185 | 7 | 7 of 11 |", "hunting", "7 of 11"),
     ("security-data-lake", "README.md", "9,883 KB", "35,165 KB", "storage", "50%"),
 ])
 def test_a_changed_result_changes_the_page(copy, repo, path, old, new, part, value):

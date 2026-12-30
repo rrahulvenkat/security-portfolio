@@ -60,7 +60,7 @@ def number(text: str) -> float:
     return float(text.replace(",", "").strip("$% s"))
 
 def duration(seconds: float) -> str:
-    return f"{seconds / 60:.0f} minutes" if seconds >= 90 else f"{seconds:g} s"
+    return f"{seconds / 60:.0f} minutes" if seconds >= 90 else f"{seconds:g}\u00a0s"  # Keeps the unit on the same line
 
 def ssh_attacks(repos: Path) -> dict:
     file = File(repos, "log-detection-engine", "results/REAL_DATA.md")
@@ -103,8 +103,9 @@ def rules_or_ai(repos: Path) -> dict:
     if not number(recall[1]) >= number(recall[2]) or not number(precision[1]) >= number(precision[2]):
         raise SourceError(f"{file.name}: the AI now beats the rules, so the page's text about them has to be rewritten")
     return {"rows": rows, "model": model[1], "link": file.link(recall), "figure": Figure(
-        rows[0]["time"], "for rules to read a log", f"AI took {rows[1]['time']} and {rows[1]['cost']}, and was no more accurate",
-        "real data", file.link(time))}
+        f"{number(precision[1]):.0f}% vs {number(precision[3]):.0f}%", "correct: rules against an unchecked AI",
+        f"Checked, the AI got {rows[1]['precision']} too, in {rows[1]['time']}. Rules took {rows[0]['time']}",
+        "real data", file.link(precision))}
 
 def agent(repos: Path) -> dict:
     file = File(repos, "agent-guard", "docs/llm-demo-output.txt")
@@ -154,14 +155,22 @@ def hunts(repos: Path) -> list[dict]:
     file = File(repos, "security-data-lake", "results/TUNING.md")
     names = {"01": "Unusual programs", "02": "Malware calling home", "05": "Unusual actions by AI agents"}
     found = []
-    for row in re.finditer(r"^\| `(\d\d)_[^|]+\| ([^|]+) \| ([^|]+) \| held back \|.*\| (\d+) of (\d+) \|$", file.text, re.MULTILINE):
+    for row in re.finditer(r"^\| `(\d\d)_[^|]+\| ([^|]+) \| ([^|]+) \| held back \| [\d,]+ \| ([\d,]+) \| \d+ \| (\d+) of (\d+) \|$", file.text, re.MULTILINE):
         if row[1] not in names:
             raise SourceError(f"{file.name}: hunt {row[1]} has no name on the page")
-        found.append({"hunt": row[1], **asdict(Figure(f"{row[4]} of {row[5]}", names[row[1]], "Hunt results on data held back until the end",
+        found.append({"hunt": row[1], "returned": row[4], **asdict(Figure(f"{row[5]} of {row[6]}", names[row[1]], "Hunt results on data held back until the end",
                                                     "real data" if row[3] == "real" else "made-up data", file.link(row)))})
     if not any(hunt["hunt"] == "02" and hunt["kind"] == "real data" for hunt in found):
         raise SourceError(f"{file.name}: expected a held-back result for beaconing on real data")
     return found
+
+def hunting(hunts: list[dict]) -> dict:
+    """The headline figure. A hunt gives a list for a person to review, so its length belongs to the result."""
+    programs = [hunt for hunt in hunts if hunt["hunt"] == "01" and hunt["kind"] == "real data"]
+    if len(programs) != 1:
+        raise SourceError(f"security-data-lake/results/TUNING.md: expected one held-back result for unusual programs, found {len(programs)}")
+    return {"figure": Figure(programs[0]["value"], "known attack programs found by hunting",
+                             f"On real data held back until the end, in a list of {programs[0]['returned']} to check", "real data", programs[0]["source"])}
 
 def details(repos: Path) -> dict:
     engine, guard = File(repos, "log-detection-engine", "README.md"), File(repos, "agent-guard", "docs/test-report.txt")
@@ -179,5 +188,6 @@ def articles(repos: Path) -> list[dict]:
     return found
 
 def read_all(repos: Path, names: dict) -> dict:
+    found = hunts(repos)
     return {"ssh": ssh_attacks(repos), "coverage": coverage(repos, names), "rules_or_ai": rules_or_ai(repos), "agent": agent(repos),
-            "injection": prompt_injection(repos), "storage": storage(repos), "hunts": hunts(repos), "details": details(repos), "articles": articles(repos)}
+            "injection": prompt_injection(repos), "storage": storage(repos), "hunts": found, "hunting": hunting(found), "details": details(repos), "articles": articles(repos)}

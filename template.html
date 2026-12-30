@@ -5,7 +5,18 @@
 <meta http-equiv="Content-Security-Policy" content="{{POLICY}}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Security tools that catch attacks in logs and keep AI agents within their limits, with measured results.">
-<title>Security portfolio</title>
+<title>Security portfolio: catching attacks, and keeping AI agents within their limits</title>
+<link rel="canonical" href="{{PAGE}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{PAGE}}">
+<meta property="og:title" content="Catching attacks in logs, and keeping AI agents within their limits">
+<meta property="og:description" content="Five connected security projects by Rahul Venkat, with measured results that link to their sources, and a five-minute demo.">
+<meta property="og:image" content="{{PAGE}}preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The page's title and three of its results">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -28,7 +39,7 @@
 body { background: var(--page); color: var(--text); font: 15px/1.4 system-ui, "Segoe UI", Arial, sans-serif; }
 button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
 button:disabled { opacity: .45; cursor: default; }
-button:hover:enabled, .tile:hover { border-color: var(--accent); }
+button:hover:enabled, .tile:hover, .project:hover { border-color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 a { color: var(--accent); }
@@ -45,15 +56,15 @@ h2 .soft { font-weight: 400; }
 #map { display: flex; align-items: stretch; list-style: none; padding: 0; }
 #map li { display: flex; flex: 1 1 0; align-items: center; }
 #map li:last-child { flex: 0 1 calc((100% - 4 * 92px) / 5); }
-#map button { flex: 1; height: 100%; text-align: left; background: var(--card); padding: 9px 12px; }
+.project { flex: 1; height: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; color: inherit; text-decoration: none; }
 #map b { display: block; }
-#map .main { border-color: var(--accent); background: var(--tint); }
+.project.main { border-color: var(--accent); background: var(--tint); }
 #map .arrow { width: 92px; flex: none; text-align: center; font-size: 12px; line-height: 1.15; color: var(--soft); padding: 0 6px; }
 #map .arrow i { display: block; font-style: normal; font-size: 17px; }
 #gaps { font-size: 13px; margin-top: 6px; }
 #figures { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
 .tile { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; color: inherit; text-decoration: none; }
-.tile strong { font-size: 29px; line-height: 1.15; font-weight: 650; }
+.tile strong { white-space: nowrap; font-size: 29px; line-height: 1.15; font-weight: 650; }
 .tile .soft { font-size: 13px; margin: 3px 0 7px; }
 .kind { font-size: 12px; margin-top: auto; color: var(--soft); display: flex; justify-content: space-between; }
 .kind span::before { content: "●"; margin-right: 5px; color: var(--mark); }
@@ -62,7 +73,7 @@ h2 .soft { font-weight: 400; }
 .stages { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
 .stage h3 { letter-spacing: -.02em; font-size: 11px; line-height: 1.15; height: 28px; font-weight: 600; display: flex; align-items: end; margin-bottom: 4px; }
 .stage p { font-size: 12px; color: var(--soft); }
-.stage button { display: block; width: 100%; padding: 3px 5px; margin-bottom: 3px; border-radius: 4px; border: 1px solid var(--mark); font-size: 11.5px; line-height: 1.2; text-align: left; overflow-wrap: anywhere; min-height: 35px; }
+.stage button { display: block; width: 100%; padding: 3px 5px; margin-bottom: 3px; border-radius: 4px; border: 1px solid var(--mark); font-size: 11.5px; line-height: 1.2; text-align: left; overflow-wrap: break-word; min-height: 35px; }
 .stage button.real, .key .real { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .stage button:not(.real) { background: var(--card); }
 .key { float: right; font-weight: 400; font-size: 13px; color: var(--soft); }
@@ -115,15 +126,16 @@ table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: .5em .6em .5em 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 thead th { font-size: .75em; color: var(--soft); font-weight: 500; }
 td { font-size: 1.35em; font-weight: 600; }
-#step .stage h3 { font-size: clamp(10px, .76vw, 15px); height: 32px; }
+#step .stage h3 { font-size: clamp(10px, .76vw, 13px); height: 32px; }
 #step .stage button { font-size: clamp(11px, .85vw, 15px); min-height: 5.6vh; }
 
-@media (max-width: 1350px) { #overview { padding-top: 10px; } h2 { margin: 9px 0 5px; } .stage button { min-height: 31px; padding: 1px 5px; } footer { margin-top: 7px; } }
+@media (max-width: 1350px) { .tile strong { font-size: 25px; } #overview { padding-top: 10px; } h2 { margin: 9px 0 5px; } .stage button { min-height: 31px; padding: 1px 5px; } footer { margin-top: 4px; } #gaps { margin-top: 2px; } }
+@media (max-width: 1279px) { .stages { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 6px; } .stage h3 { height: auto; } #figures { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 1000px) {
   #figures { grid-template-columns: repeat(2, 1fr); }
   .stages { grid-template-columns: repeat(3, 1fr); gap: 12px 8px; }
     #map { flex-direction: column; }
-  #map button { height: auto; }
+  .project { height: auto; }
   #map li, #map li:last-child { flex-direction: column; align-items: stretch; flex: none; }
   #map .arrow { width: auto; padding: 6px; }
   #map .arrow i { transform: rotate(90deg); width: fit-content; margin: auto; }
@@ -134,7 +146,7 @@ td { font-size: 1.35em; font-weight: 600; }
   #step { justify-content: flex-start; }
   #controls { flex-wrap: wrap; } #dots { order: -1; flex: 1 0 100%; }
 }
-@media (max-width: 420px) { #overview { padding: 16px 14px; } td { font-size: .95em; } th { font-size: .8em; overflow-wrap: anywhere; } #step thead th { font-size: .65em; } th, td { padding-right: .35em; } }
+@media (max-width: 420px) { #overview { padding: 16px 14px; } td { font-size: .8em; } th { font-size: .72em; } #step thead th { font-size: .6em; } th, td { padding-right: .35em; } }
 </style>
 </head>
 <body>
@@ -144,18 +156,27 @@ td { font-size: 1.35em; font-weight: 600; }
       <h1>Catching attacks in logs, and keeping AI agents within their limits</h1>
       <p class="soft">Five connected projects by Rahul Venkat. Every figure opens the published result it comes from.</p>
     </div>
-    <button id="theme">Dark or light</button>
-    <button id="start" class="primary">Start demo</button>
+    <button id="theme" hidden>Dark or light</button>
+    <button id="start" class="primary" hidden>Start demo</button>
   </header>
   <h2>How the projects connect</h2>
-  <ol id="map"></ol>
+  <ol id="map">
+{{MAP}}
+  </ol>
   <h2>What they achieved</h2>
-  <div id="figures"></div>
+  <div id="figures">
+{{FIGURES}}
+  </div>
   <h2>Attack techniques covered <span class="soft">by stage of an attack</span>
     <span class="key"><span class="real">✓ Caught in real data</span><span>Detection built</span></span></h2>
-  <div id="coverage" class="stages"></div>
-  <p id="gaps" class="soft"></p>
-  <footer id="footer"></footer>
+  <div id="coverage" class="stages">
+{{COVERAGE}}
+  </div>
+  <p id="gaps" class="soft">{{GAPS}}</p>
+  <footer id="footer">
+{{FOOTER}}
+  </footer>
+  <noscript><p class="soft">The demo and the details of each technique need JavaScript.</p></noscript>
 </main>
 
 <section id="demo" aria-label="Demo" hidden>
@@ -169,7 +190,6 @@ td { font-size: 1.35em; font-weight: 600; }
   </nav>
 </section>
 <dialog id="details"></dialog>
-<noscript>This page needs JavaScript to show its figures.</noscript>
 
 <script type="application/json" id="data">{{DATA}}</script>
 <script>
@@ -194,55 +214,30 @@ function show(title, ...content) {
   $("details").showModal();
 }
 
-/* ---------- Overview ---------- */
-const hunts = data.hunts.map(hunt => `Hunt for ${hunt.label.toLowerCase()}: found ${hunt.value} (${hunt.kind})`);
-const projects = [
-  {repo: "ssh-detection-eval", name: "Rules or AI?", short: "Measures when AI is worth its cost", next: ["→", "why rules come first"],
-   text: "Runs a rule-based tool and an AI on the same real log, and scores both against an answer key.", facts: [data.rules_or_ai.figure]},
-  {repo: "log-detection-engine", name: "Detection engine", short: "Recognises attacks in logs", next: ["→", "finds attacks for"],
-   text: "Reads server, web, Windows, cloud and AI agent logs, and raises an alert when they show an attack.", facts: [data.ssh.figure, data.details.false_positives]},
-  {repo: "security-data-lake", name: "Security data lake", short: "Watches live, keeps everything searchable", next: ["←", "sends its activity log to"], main: true,
-   text: "Checks logs as they arrive, stores all of them, and lets analysts hunt for what no alert caught. An AI analyst can read it, but can't change it.",
-   facts: [data.storage.figure, data.coverage.figure], extra: hunts},
-  {repo: "agent-guard", name: "AgentGuard", short: "Stops AI agents from overstepping", next: ["←", "shows the need for"],
-   text: "Checks every action of an AI agent against what its task allows, outside the AI, so a trick in a document can't widen its permissions.", facts: [data.agent.figure, data.details.guard_tests]},
-  {repo: "ai-security-lab", name: "AI security lab", short: "Attacks AI assistants to test them",
-   text: "Attacks AI applications built for the purpose, adds defences, and measures the difference.", facts: [data.injection.figure]},
-];
+/* ---------- Overview: already in the page, so this only adds the windows with details ---------- */
 const checks = {passing: "Automated tests: passing", failing: "Automated tests: failing", none: "No automated tests run on GitHub", unknown: "Automated tests: status not known"};
 const fact = figure => el("li", {}, el("b", {}, figure.value), ` ${figure.label}. ${figure.note} (${figure.kind}). `, link(figure.source, "Source"));
 
-$("map").append(...projects.map(project => el("li", {},
-  el("button", {class: project.main ? "main" : "", onclick: () => show(project.name, el("p", {}, project.text),
-    el("ul", {}, ...project.facts.map(fact), ...(project.extra || []).map(text => el("li", {}, text)), el("li", {}, `${checks[data.ci[project.repo]]} (${data.built})`)),
-    el("p", {}, link(`${data.owner}/${project.repo}`, "Open the project on GitHub")))},
-    el("b", {}, project.name), el("span", {class: "soft"}, project.short)),
-  ...(project.next ? [el("span", {class: "arrow"}, el("i", {"aria-hidden": "true"}, project.next[0]), project.next[1])] : []))));
-
-const figures = [data.ssh, data.coverage, data.rules_or_ai, data.agent, data.injection, data.storage].map(part => part.figure);
-$("figures").append(...figures.map(figure => el("a", {class: "tile", href: figure.source, target: "_blank", rel: "noopener"},
-  el("strong", {}, figure.value), el("span", {}, figure.label), el("span", {class: "soft"}, figure.note),
-  el("span", {class: "kind"}, el("span", {"data-kind": figure.kind}, figure.kind), "Source ↗"))));
-
-const gaps = data.coverage.stages.filter(stage => !data.coverage.techniques.some(technique => technique.stages.includes(stage)));
-const gapsText = gaps.length ? `Nothing covered yet: ${gaps.join(", ")}.` : "Every stage has some coverage.";
-function coverage() {  // Each technique once, at the first stage it belongs to
-  return data.coverage.stages.filter(stage => !gaps.includes(stage)).map(stage => {
-    const here = data.coverage.techniques.filter(technique => technique.stages[0] === stage);
-    const elsewhere = data.coverage.techniques.filter(technique => technique.stages.includes(stage)).length;
-    return el("div", {class: "stage"}, el("h3", {}, stage), ...(here.length ? here.map(technique =>
-      el("button", {class: technique.real ? "real" : "", title: `${technique.name} (${technique.id})`, onclick: () => show(technique.name,
-        el("p", {}, `${technique.id}. ${technique.real ? "Caught in real data." : "A detection is built, but hasn't been proven on real data."}`),
-        el("p", {class: "soft"}, `Stages: ${technique.stages.join(", ")}`),
-        el("ul", {}, ...technique.found_by.map(text => el("li", {}, text))),
-        el("p", {}, link(data.coverage.figure.source, "Source")))},
-        technique.real ? "✓ " : "", technique.name)) : [el("p", {}, `${elsewhere}, shown at an earlier stage`)]));
-  });
+function showProject(project) {
+  show(project.name, el("p", {}, project.text),
+    el("ul", {}, ...project.facts.map(fact), ...(project.extra || []).map(text => el("li", {}, text)), el("li", {}, `${checks[data.ci[project.repo]] || checks.unknown} (${data.built})`)),
+    el("p", {}, link(`${data.owner}/${project.repo}`, "Open the project on GitHub")));
 }
-$("coverage").append(...coverage());
-$("gaps").textContent = gapsText;
-$("footer").append(...data.articles.map(article => el("span", {}, "Article: ", link(article.link, article.title))),
-  el("span", {}, `Built ${data.built}. Technique names: ${data.names_source}`));
+function showTechnique(technique) {
+  show(technique.name, el("p", {}, `${technique.id}. ${technique.real ? "Caught in real data." : "A detection is built, but hasn't been proven on real data."}`),
+    el("p", {class: "soft"}, `Stages: ${technique.stages.join(", ")}`),
+    el("ul", {}, ...technique.found_by.map(text => el("li", {}, text))),
+    el("p", {}, link(data.coverage.figure.source, "Source")));
+}
+document.addEventListener("click", event => {
+  const {project, technique} = event.target.closest("[data-project], [data-technique]")?.dataset || {};
+  if (technique) showTechnique(data.coverage.techniques.find(each => each.id === technique));
+  if (!project || event.ctrlKey || event.metaKey || event.shiftKey) return;  // Those open the link in a new tab or window
+  event.preventDefault();
+  showProject(data.projects.find(each => each.repo === project));
+});
+const coverage = () => [...$("coverage").cloneNode(true).children];
+$("theme").hidden = $("start").hidden = false;
 
 $("theme").addEventListener("click", () => {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -375,7 +370,7 @@ const steps = [
     el("p", {}, "The AI matched the rules only once its answers were checked. This log's format is known, which suits rules. AI has more to offer on formats no rule covers."),
     el("p", {class: "small"}, `Real data. AI model: ${data.rules_or_ai.model}. `, link(data.rules_or_ai.link, "Source"))]}),
   () => ({content: [el("h2", {}, `${data.coverage.figure.value} attack techniques covered, ${data.coverage.techniques.filter(t => t.real).length} proven`),
-    el("p", {}, "Laid out by the stages of an attack, using the industry's standard list. ", gapsText,
+    el("p", {}, "Laid out by the stages of an attack, using the industry's standard list. ", $("gaps").textContent,
       el("span", {class: "key"}, el("span", {class: "real"}, "✓ Caught in real data"), el("span", {}, "Detection built"))),
     el("div", {class: "stages"}, ...coverage()),
     el("p", {class: "small"}, "Covered means that a detection exists, not that every variant is caught. ", link(data.coverage.figure.source, "Source"))]}),
