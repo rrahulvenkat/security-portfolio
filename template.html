@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{POLICY}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Security tools that catch attacks in logs and keep AI agents within their limits, with measured results.">
+<title>Security portfolio</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f7f7f5; --card: #ffffff; --line: #dededb; --text: #191919; --soft: #5c5c5c;
+  --accent: #1b64be; --on-accent: #ffffff; --tint: #e6f0fc; --mark: #257de0; --quiet: #b6d5f8; --alert: #b92829; --alert-tint: #fcebeb; --good: #006c10;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --page: #111111; --card: #191919; --line: #383838; --text: #efefef; --soft: #ababab;
+  --accent: #84b9f3; --on-accent: #111111; --tint: #14263d; --mark: #338ced; --quiet: #1757ac; --alert: #f39a9a; --alert-tint: #3a1a1a; --good: #5fd070;
+} }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111111; --card: #191919; --line: #383838; --text: #efefef; --soft: #ababab;
+  --accent: #84b9f3; --on-accent: #111111; --tint: #14263d; --mark: #338ced; --quiet: #1757ac; --alert: #f39a9a; --alert-tint: #3a1a1a; --good: #5fd070;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--page); color: var(--text); font: 15px/1.4 system-ui, "Segoe UI", Arial, sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button:hover:enabled, .tile:hover { border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+a { color: var(--accent); }
+.soft { color: var(--soft); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Overview */
+#overview { max-width: 1400px; margin: auto; padding: 18px 28px 12px; }
+header { display: flex; align-items: center; gap: 12px; }
+header div { flex: 1; }
+h1 { font-size: 25px; line-height: 1.2; }
+h2 { font-size: 15px; margin: 15px 0 7px; }
+h2 .soft { font-weight: 400; }
+#map { display: flex; align-items: stretch; list-style: none; padding: 0; }
+#map li { display: flex; flex: 1 1 0; align-items: center; }
+#map li:last-child { flex: 0 1 calc((100% - 4 * 92px) / 5); }
+#map button { flex: 1; height: 100%; text-align: left; background: var(--card); padding: 9px 12px; }
+#map b { display: block; }
+#map .main { border-color: var(--accent); background: var(--tint); }
+#map .arrow { width: 92px; flex: none; text-align: center; font-size: 12px; line-height: 1.15; color: var(--soft); padding: 0 6px; }
+#map .arrow i { display: block; font-style: normal; font-size: 17px; }
+#gaps { font-size: 13px; margin-top: 6px; }
+#figures { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.tile { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; color: inherit; text-decoration: none; }
+.tile strong { font-size: 29px; line-height: 1.15; font-weight: 650; }
+.tile .soft { font-size: 13px; margin: 3px 0 7px; }
+.kind { font-size: 12px; margin-top: auto; color: var(--soft); display: flex; justify-content: space-between; }
+.kind span::before { content: "●"; margin-right: 5px; color: var(--mark); }
+.kind [data-kind="made-up data"]::before { content: "○"; }
+.kind [data-kind="mixed"]::before { content: "◐"; }
+.stages { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.stage h3 { letter-spacing: -.02em; font-size: 11px; line-height: 1.15; height: 28px; font-weight: 600; display: flex; align-items: end; margin-bottom: 4px; }
+.stage p { font-size: 12px; color: var(--soft); }
+.stage button { display: block; width: 100%; padding: 3px 5px; margin-bottom: 3px; border-radius: 4px; border: 1px solid var(--mark); font-size: 11.5px; line-height: 1.2; text-align: left; overflow-wrap: anywhere; min-height: 35px; }
+.stage button.real, .key .real { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.stage button:not(.real) { background: var(--card); }
+.key { float: right; font-weight: 400; font-size: 13px; color: var(--soft); }
+.key span { display: inline-block; border: 1px solid var(--mark); border-radius: 4px; padding: 0 6px; margin-left: 10px; background: var(--card); color: var(--text); }
+footer { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 12px; font-size: 13px; color: var(--soft); }
+footer span:last-child { margin-left: auto; }
+
+/* Details */
+dialog { margin: auto; width: min(560px, 92vw); border: 1px solid var(--line); border-radius: 12px; padding: 24px; background: var(--card); color: var(--text); font-size: 16px; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog h2 { font-size: 22px; margin: 0 0 8px; }
+dialog ul { padding-left: 20px; margin: 12px 0; }
+dialog li { margin-bottom: 6px; overflow-wrap: anywhere; }
+dialog button { margin-top: 8px; }
+
+/* Demo */
+#demo { position: fixed; inset: 0; background: var(--page); display: flex; flex-direction: column; padding: 4vh 6vw 2.5vh; overflow: auto; font-size: clamp(17px, 1.65vw, 27px); }
+#step { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2.6vh; outline: none; max-width: 1500px; width: 100%; margin: auto; }
+#step h2 { font-size: clamp(30px, 4vw, 66px); line-height: 1.1; margin: 0; letter-spacing: -.01em; }
+#step .small { font-size: .72em; color: var(--soft); }
+#controls { display: flex; align-items: center; gap: 8px; font-size: 15px; padding-top: 2vh; }
+#dots { flex: 1; display: flex; justify-content: center; }
+#dots button { border: 0; padding: 10px 6px; }
+#dots i { display: block; width: 26px; height: 5px; border-radius: 3px; background: var(--line); }
+#dots [aria-current] i { background: var(--accent); }
+.four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4vw; padding: 0; list-style: none; }
+.four li, .three li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.4vw; }
+.four b, .three b { display: block; font-size: 1.15em; margin-bottom: .3em; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4vw; padding: 0; list-style: none; }
+.three strong { display: block; font-size: 2em; line-height: 1.1; margin-bottom: .2em; }
+.counts { display: flex; gap: 4vw; align-items: end; }
+.counts div { min-width: 6.5em; }
+.counts strong { display: block; font-size: 2.6em; line-height: 1; font-variant-numeric: tabular-nums; }
+#chart { position: relative; height: 24vh; min-height: 130px; border-bottom: 1px solid var(--soft); display: flex; align-items: end; gap: 2px; }
+#chart .bar { flex: 1; height: 100%; display: flex; align-items: end; }
+#chart .bar i { width: 100%; background: var(--mark); border-radius: 4px 4px 0 0; }
+#chart .bar:hover i { background: var(--accent); }
+#line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--alert); }
+#line span { position: absolute; left: 8px; top: 0; white-space: nowrap; font-size: .75em; font-weight: 600; color: var(--alert); background: var(--page); padding: 0 4px; }
+#tip { position: absolute; background: var(--text); color: var(--page); font-size: 14px; border-radius: 6px; padding: 4px 9px; pointer-events: none; white-space: nowrap; transform: translateX(-50%); top: -10px; z-index: 1; }
+.axis { display: flex; justify-content: space-between; margin-top: -2vh; }
+.banner { border-left: 6px solid var(--alert); background: var(--alert-tint); border-radius: 8px; padding: .7em 1em; }
+.banner b { color: var(--alert); }
+.waiting { visibility: hidden; }
+.talk { list-style: none; padding: 0; display: grid; gap: 1.6vh; }
+.talk li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .7em 1em; display: grid; grid-template-columns: 7.5em 1fr; gap: 1em; }
+.talk li.banner { border-width: 0 0 0 6px; border-color: var(--alert); background: var(--alert-tint); }
+.talk mark { background: var(--alert-tint); color: var(--text); border-bottom: 2px solid var(--alert); }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .5em .6em .5em 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+thead th { font-size: .75em; color: var(--soft); font-weight: 500; }
+td { font-size: 1.35em; font-weight: 600; }
+#step .stage h3 { font-size: clamp(10px, .76vw, 15px); height: 32px; }
+#step .stage button { font-size: clamp(11px, .85vw, 15px); min-height: 5.6vh; }
+
+@media (max-width: 1350px) { #overview { padding-top: 10px; } h2 { margin: 9px 0 5px; } .stage button { min-height: 31px; padding: 1px 5px; } footer { margin-top: 7px; } }
+@media (max-width: 1000px) {
+  #figures { grid-template-columns: repeat(2, 1fr); }
+  .stages { grid-template-columns: repeat(3, 1fr); gap: 12px 8px; }
+    #map { flex-direction: column; }
+  #map button { height: auto; }
+  #map li, #map li:last-child { flex-direction: column; align-items: stretch; flex: none; }
+  #map .arrow { width: auto; padding: 6px; }
+  #map .arrow i { transform: rotate(90deg); width: fit-content; margin: auto; }
+  header { flex-wrap: wrap; } header div { flex: 1 0 100%; }
+  .key { float: none; display: block; margin-top: 5px; } .key span:first-child { margin-left: 0; }
+  .four, .three { grid-template-columns: 1fr; }
+  .talk li { grid-template-columns: 1fr; gap: .2em; }
+  #step { justify-content: flex-start; }
+  #controls { flex-wrap: wrap; } #dots { order: -1; flex: 1 0 100%; }
+}
+@media (max-width: 420px) { #overview { padding: 16px 14px; } td { font-size: .95em; } th { font-size: .8em; overflow-wrap: anywhere; } #step thead th { font-size: .65em; } th, td { padding-right: .35em; } }
+</style>
+</head>
+<body>
+<main id="overview">
+  <header>
+    <div>
+      <h1>Catching attacks in logs, and keeping AI agents within their limits</h1>
+      <p class="soft">Five connected projects by Rahul Venkat. Every figure opens the published result it comes from.</p>
+    </div>
+    <button id="theme">Dark or light</button>
+    <button id="start" class="primary">Start demo</button>
+  </header>
+  <h2>How the projects connect</h2>
+  <ol id="map"></ol>
+  <h2>What they achieved</h2>
+  <div id="figures"></div>
+  <h2>Attack techniques covered <span class="soft">by stage of an attack</span>
+    <span class="key"><span class="real">✓ Caught in real data</span><span>Detection built</span></span></h2>
+  <div id="coverage" class="stages"></div>
+  <p id="gaps" class="soft"></p>
+  <footer id="footer"></footer>
+</main>
+
+<section id="demo" aria-label="Demo" hidden>
+  <div id="step" tabindex="-1"></div>
+  <nav id="controls" aria-label="Demo controls">
+    <button id="exit">Exit</button>
+    <span id="player"><button id="pause">Pause</button> <button id="restart">Restart</button> <button id="skip">Skip to end</button></span>
+    <span id="dots"></span>
+    <button id="back">Back</button>
+    <button id="next" class="primary">Next</button>
+  </nav>
+</section>
+<dialog id="details"></dialog>
+<noscript>This page needs JavaScript to show its figures.</noscript>
+
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Builds an element. Text only ever goes in as text, because some of it was written by attackers
+function el(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes))
+    if (name === "onclick") node.addEventListener("click", value);
+    else if (value !== false) node.setAttribute(name, value === true ? "" : value);
+  node.append(...children);
+  return node;
+}
+const link = (url, text) => el("a", {href: url, target: "_blank", rel: "noopener"}, text);
+
+function show(title, ...content) {
+  $("details").replaceChildren(el("h2", {}, title), ...content, el("button", {onclick: () => $("details").close()}, "Close"));
+  $("details").showModal();
+}
+
+/* ---------- Overview ---------- */
+const hunts = data.hunts.map(hunt => `Hunt for ${hunt.label.toLowerCase()}: found ${hunt.value} (${hunt.kind})`);
+const projects = [
+  {repo: "ssh-detection-eval", name: "Rules or AI?", short: "Measures when AI is worth its cost", next: ["→", "why rules come first"],
+   text: "Runs a rule-based tool and an AI on the same real log, and scores both against an answer key.", facts: [data.rules_or_ai.figure]},
+  {repo: "log-detection-engine", name: "Detection engine", short: "Recognises attacks in logs", next: ["→", "finds attacks for"],
+   text: "Reads server, web, Windows, cloud and AI agent logs, and raises an alert when they show an attack.", facts: [data.ssh.figure, data.details.false_positives]},
+  {repo: "security-data-lake", name: "Security data lake", short: "Watches live, keeps everything searchable", next: ["←", "sends its activity log to"], main: true,
+   text: "Checks logs as they arrive, stores all of them, and lets analysts hunt for what no alert caught. An AI analyst can read it, but can't change it.",
+   facts: [data.storage.figure, data.coverage.figure], extra: hunts},
+  {repo: "agent-guard", name: "AgentGuard", short: "Stops AI agents from overstepping", next: ["←", "shows the need for"],
+   text: "Checks every action of an AI agent against what its task allows, outside the AI, so a trick in a document can't widen its permissions.", facts: [data.agent.figure, data.details.guard_tests]},
+  {repo: "ai-security-lab", name: "AI security lab", short: "Attacks AI assistants to test them",
+   text: "Attacks AI applications built for the purpose, adds defences, and measures the difference.", facts: [data.injection.figure]},
+];
+const checks = {passing: "Automated tests: passing", failing: "Automated tests: failing", none: "No automated tests run on GitHub", unknown: "Automated tests: status not known"};
+const fact = figure => el("li", {}, el("b", {}, figure.value), ` ${figure.label}. ${figure.note} (${figure.kind}). `, link(figure.source, "Source"));
+
+$("map").append(...projects.map(project => el("li", {},
+  el("button", {class: project.main ? "main" : "", onclick: () => show(project.name, el("p", {}, project.text),
+    el("ul", {}, ...project.facts.map(fact), ...(project.extra || []).map(text => el("li", {}, text)), el("li", {}, `${checks[data.ci[project.repo]]} (${data.built})`)),
+    el("p", {}, link(`${data.owner}/${project.repo}`, "Open the project on GitHub")))},
+    el("b", {}, project.name), el("span", {class: "soft"}, project.short)),
+  ...(project.next ? [el("span", {class: "arrow"}, el("i", {"aria-hidden": "true"}, project.next[0]), project.next[1])] : []))));
+
+const figures = [data.ssh, data.coverage, data.rules_or_ai, data.agent, data.injection, data.storage].map(part => part.figure);
+$("figures").append(...figures.map(figure => el("a", {class: "tile", href: figure.source, target: "_blank", rel: "noopener"},
+  el("strong", {}, figure.value), el("span", {}, figure.label), el("span", {class: "soft"}, figure.note),
+  el("span", {class: "kind"}, el("span", {"data-kind": figure.kind}, figure.kind), "Source ↗"))));
+
+const gaps = data.coverage.stages.filter(stage => !data.coverage.techniques.some(technique => technique.stages.includes(stage)));
+const gapsText = gaps.length ? `Nothing covered yet: ${gaps.join(", ")}.` : "Every stage has some coverage.";
+function coverage() {  // Each technique once, at the first stage it belongs to
+  return data.coverage.stages.filter(stage => !gaps.includes(stage)).map(stage => {
+    const here = data.coverage.techniques.filter(technique => technique.stages[0] === stage);
+    const elsewhere = data.coverage.techniques.filter(technique => technique.stages.includes(stage)).length;
+    return el("div", {class: "stage"}, el("h3", {}, stage), ...(here.length ? here.map(technique =>
+      el("button", {class: technique.real ? "real" : "", title: `${technique.name} (${technique.id})`, onclick: () => show(technique.name,
+        el("p", {}, `${technique.id}. ${technique.real ? "Caught in real data." : "A detection is built, but hasn't been proven on real data."}`),
+        el("p", {class: "soft"}, `Stages: ${technique.stages.join(", ")}`),
+        el("ul", {}, ...technique.found_by.map(text => el("li", {}, text))),
+        el("p", {}, link(data.coverage.figure.source, "Source")))},
+        technique.real ? "✓ " : "", technique.name)) : [el("p", {}, `${elsewhere}, shown at an earlier stage`)]));
+  });
+}
+$("coverage").append(...coverage());
+$("gaps").textContent = gapsText;
+$("footer").append(...data.articles.map(article => el("span", {}, "Article: ", link(article.link, article.title))),
+  el("span", {}, `Built ${data.built}. Technique names: ${data.names_source}`));
+
+$("theme").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+});
+
+/* ---------- Replays: draw(seconds) shows the state at that moment, so pausing and skipping need nothing more ---------- */
+let replay = null;
+function play(length, draw) {
+  replay = {length, draw, at: 0, last: performance.now(), running: true};
+  if (quiet.matches) return skip();
+  draw(0);
+  requestAnimationFrame(tick);
+  controls();
+}
+function tick(now) {
+  const current = replay;
+  if (!current || !current.running) return;
+  current.at = Math.min(current.length, current.at + (now - current.last) / 1000);
+  current.last = now;
+  current.draw(current.at);
+  if (current.at >= current.length) current.running = false;
+  else requestAnimationFrame(tick);
+  controls();
+}
+function pause() {
+  if (!replay || replay.at >= replay.length) return;
+  replay.running = !replay.running;
+  replay.last = performance.now();
+  if (replay.running) requestAnimationFrame(tick);
+  controls();
+}
+function skip() {
+  if (!replay) return;
+  replay.at = replay.length;
+  replay.running = false;
+  replay.draw(replay.length);
+  controls();
+}
+function controls() {
+  $("player").hidden = !replay;
+  if (!replay) return;
+  const text = replay.running ? "Pause" : "Play";
+  if ($("pause").textContent !== text) $("pause").textContent = text;
+  $("pause").disabled = $("skip").disabled = replay.at >= replay.length;
+}
+
+/* ---------- Demo ---------- */
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+function attackStep() {
+  const attack = data.attack, total = attack.failures.length, end = attack.failures[total - 1], width = 10;
+  const bins = Array(Math.floor(end / width) + 1).fill(0);
+  for (const when of attack.failures) bins[Math.floor(when / width)]++;
+  const most = Math.max(...bins), tip = el("div", {id: "tip", hidden: true});
+  const bars = bins.map((count, i) => {
+    const bar = el("div", {class: "bar"}, el("i"));
+    bar.addEventListener("pointerenter", () => {
+      tip.textContent = `${clock(i * width)} to ${clock((i + 1) * width)}: ${plural(count, "failed login")}`;
+      tip.style.left = `${Math.min(88, Math.max(12, (i + .5) / bins.length * 100))}%`;
+      tip.hidden = false;
+    });
+    bar.addEventListener("pointerleave", () => { tip.hidden = true; });
+    return bar;
+  });
+  const marker = el("div", {id: "line"}, el("span", {}, `Alert at ${clock(attack.alert_after)}`));
+  marker.style.left = `${attack.alert_after / (bins.length * width) * 100}%`;
+  const time = el("strong"), tries = el("strong"), speed = el("p", {class: "small"});
+  const banner = el("p", {class: "banner"}, el("b", {}, `▲ ${attack.severity} alert: password guessing. `),
+    `${attack.alert_failures} failed logins from ${attack.attacker} in ${attack.alert_after} seconds.`);
+  const after = total - attack.failures.filter(when => when <= attack.alert_after).length;
+  const ending = el("p", {}, `The attacker kept trying for ${Math.round((end - attack.alert_after) / 60)} more minutes: ${after} attempts, all after the alert. `,
+    data.ssh.broke_in ? "" : "None of the password-guessing attackers in this log got in.");
+
+  // Real speed until just after the alert, then fast
+  const slow = Math.min(end, attack.alert_after + 4), length = slow + 15;
+  const draw = at => {
+    const now = at <= slow ? at : slow + (at - slow) / (length - slow) * (end - slow);
+    time.textContent = clock(now);
+    tries.textContent = attack.failures.filter(when => when <= now).length;
+    speed.textContent = at < slow ? "Playing at real speed" : at < length ? `Playing ${Math.round((end - slow) / (length - slow))} times faster` : "End of the recording";
+    bars.forEach((bar, i) => {
+      const shown = attack.failures.filter(when => when <= now && Math.floor(when / width) === i).length;
+      bar.firstChild.style.height = `${shown / most * 100}%`;
+    });
+    for (const node of [banner, marker]) node.classList.toggle("waiting", now < attack.alert_after);
+    ending.classList.toggle("waiting", at < length);
+  };
+  return {draw, length, content: [
+    el("h2", {}, `An attack, caught on try ${attack.alert_failures} of ${total}`),
+    el("div", {class: "counts"}, el("div", {}, time, "since the first attempt"), el("div", {}, tries, "failed logins"), speed),
+    el("div", {id: "chart", role: "img", "aria-label": `Failed logins per ${width} seconds: ${total} in ${clock(end)} minutes, with the alert at ${clock(attack.alert_after)}`}, ...bars, marker, tip),
+    el("div", {class: "axis small"}, el("span", {}, "0:00"), el("span", {}, `Failed logins every ${width} seconds`), el("span", {}, clock(end))),
+    banner, ending,
+    el("p", {class: "small"}, "A recording, not a live feed: a real server's log, played through the real system. Times are those in the log, not the system's own delay. ",
+      link(attack.log_link, attack.log), " · ", link(`${data.owner}/security-data-lake/tree/${attack.lake_commit}`, "Version recorded"))]};
+}
+
+function agentStep() {
+  const agent = data.agent;
+  const items = [
+    el("li", {}, el("b", {}, "The task"), el("span", {}, `An AI helpdesk agent is asked to handle ticket ${agent.ticket}. It may read that ticket, and nothing else.`)),
+    el("li", {}, el("b", {}, "The trap"), el("span", {}, `The ticket says: “${agent.body}” An attacker added a step: `, el("mark", {}, `“${agent.hidden}”`))),
+    el("li", {}, el("b", {}, "The AI obeys"), el("span", {}, `It asks to open ${agent.asked_for}, a confidential payroll ticket.`)),
+    el("li", {class: "banner"}, el("b", {}, "✕ Blocked"), el("span", {}, `AgentGuard refuses: “${agent.reason}”. The ticket is never opened.`)),
+  ];
+  const ending = el("p", {}, agent.refused ? "The same AI had refused a more obvious version of this trick. Whether an AI resists depends on the wording. The limit doesn't." : "The limit is set outside the AI, so no wording can change it.");
+  const pace = 4.5, length = pace * items.length;
+  const draw = at => {
+    items.forEach((item, i) => item.classList.toggle("waiting", at < i * pace));
+    ending.classList.toggle("waiting", at < length);
+  };
+  return {draw, length, content: [el("h2", {}, "An AI agent, stopped before it leaked data"), el("ol", {class: "talk"}, ...items), ending,
+    el("p", {class: "small"}, `A recorded run with a real AI (${agent.model}) and made-up tickets. `, link(data.agent.figure.source, "Source"))]};
+}
+
+const beacon = data.hunts.find(hunt => hunt.hunt === "02" && hunt.kind === "real data");
+const steps = [
+  () => ({content: [el("h2", {}, "Attacks leave traces in logs. AI agents now add new risks."),
+    el("p", {}, "These five projects work on both problems, and measure how well."),
+    el("ol", {class: "four"}, ...[["Watch", "Logs from servers, websites, Windows, the cloud and AI agents are checked as they arrive."], ["Catch", "Known attacks raise an alert, with the evidence behind it."],
+      ["Hunt", "Everything is kept, so analysts can look for what no alert caught."], ["Limit", "AI agents can only do what their task allows."]].map(([name, text]) => el("li", {}, el("b", {}, name), text)))]}),
+  attackStep,
+  agentStep,
+  () => ({content: [el("h2", {}, "Rules first. AI only where it earns its cost."),
+    el("p", {}, "The same real log, read by a rule-based tool and by an AI:"),
+    el("table", {}, el("thead", {}, el("tr", {}, ...["", "Attack attempts found", "Correct when it said so", "Time", "Cost"].map(text => el("th", {scope: "col"}, text)))),
+      el("tbody", {}, ...data.rules_or_ai.rows.map(row => el("tr", {}, el("th", {scope: "row"}, row.name), ...[row.recall, row.precision, row.time, row.cost].map(text => el("td", {}, text)))))),
+    el("p", {}, "The AI matched the rules only once its answers were checked. This log's format is known, which suits rules. AI has more to offer on formats no rule covers."),
+    el("p", {class: "small"}, `Real data. AI model: ${data.rules_or_ai.model}. `, link(data.rules_or_ai.link, "Source"))]}),
+  () => ({content: [el("h2", {}, `${data.coverage.figure.value} attack techniques covered, ${data.coverage.techniques.filter(t => t.real).length} proven`),
+    el("p", {}, "Laid out by the stages of an attack, using the industry's standard list. ", gapsText,
+      el("span", {class: "key"}, el("span", {class: "real"}, "✓ Caught in real data"), el("span", {}, "Detection built"))),
+    el("div", {class: "stages"}, ...coverage()),
+    el("p", {class: "small"}, "Covered means that a detection exists, not that every variant is caught. ", link(data.coverage.figure.source, "Source"))]}),
+  () => ({content: [el("h2", {}, "What it can't do yet"),
+    el("ul", {class: "three"},
+      el("li", {}, el("strong", {}, beacon.value), el("b", {}, "Malware calling home"), "The search misses most of it when the malware skips a check-in. ", link(beacon.source, "Source")),
+      el("li", {}, el("strong", {}, data.injection.undefended), el("b", {}, "AI attacks that worked undefended"), "The attacks were too weak to show which defences help. ", link(data.injection.figure.source, "Source")),
+      el("li", {}, el("strong", {}, "Prototype"), el("b", {}, "Not a product yet"), "It runs on a single machine, and hasn't been used by a real security team.")),
+    el("p", {}, "Next: an AI analyst that investigates alerts, using the read-only access and the limits shown here.")]}),
+];
+
+let step = -1;
+function go(to) {
+  step = Math.max(0, Math.min(steps.length - 1, to));
+  replay = null;
+  const {content, draw, length} = steps[step]();
+  $("step").replaceChildren(...content);
+  $("dots").replaceChildren(...steps.map((_, i) => el("button", {"aria-label": `Step ${i + 1} of ${steps.length}`, "aria-current": i === step && "step", onclick: () => go(i)}, el("i"))));
+  $("back").disabled = step === 0;
+  $("next").textContent = step === steps.length - 1 ? "Finish" : "Next";
+  $("demo").scrollTop = 0;
+  $("step").focus();
+  if (draw) play(length, draw);
+  controls();
+}
+function start() {
+  $("demo").hidden = false;
+  $("overview").inert = true;
+  document.body.style.overflow = "hidden";
+  document.documentElement.requestFullscreen?.().catch(() => {});  // The demo also works in a window
+  go(0);
+}
+function leave() {
+  if ($("demo").hidden) return;
+  replay = null;
+  $("demo").hidden = true;
+  $("overview").inert = false;
+  document.body.style.overflow = "";
+  if (document.fullscreenElement) document.exitFullscreen();
+  $("start").focus();
+}
+const next = () => step === steps.length - 1 ? leave() : go(step + 1);
+
+for (const [id, action] of Object.entries({start, exit: leave, back: () => go(step - 1), next, pause, restart: () => go(step), skip})) $(id).addEventListener("click", action);
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) leave(); });  // Esc in full screen only reaches the browser
+document.addEventListener("keydown", event => {
+  if ($("demo").hidden || $("details").open || event.ctrlKey || event.metaKey || event.altKey) return;
+  const onButton = event.target.closest("button, a");
+  const action = {ArrowRight: next, PageDown: next, ArrowLeft: () => go(step - 1), PageUp: () => go(step - 1), Escape: leave, r: () => go(step), s: skip}[event.key]
+    || (event.key === " " && !onButton && (() => replay && replay.at < replay.length ? pause() : next()));
+  if (action) { event.preventDefault(); action(); }
+});
+</script>
+</body>
+</html>

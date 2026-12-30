@@ -1,0 +1,208 @@
+{
+ "source": "MITRE ATT&CK 20.2",
+ "stages": [
+  "Reconnaissance",
+  "Resource Development",
+  "Initial Access",
+  "Execution",
+  "Persistence",
+  "Privilege Escalation",
+  "Stealth",
+  "Defense Impairment",
+  "Credential Access",
+  "Discovery",
+  "Lateral Movement",
+  "Collection",
+  "Command and Control",
+  "Exfiltration",
+  "Impact"
+ ],
+ "techniques": {
+  "T1003.001": {
+   "name": "LSASS Memory",
+   "stages": [
+    "Credential Access"
+   ]
+  },
+  "T1027": {
+   "name": "Obfuscated Files or Information",
+   "stages": [
+    "Stealth"
+   ]
+  },
+  "T1033": {
+   "name": "System Owner/User Discovery",
+   "stages": [
+    "Discovery"
+   ]
+  },
+  "T1036": {
+   "name": "Masquerading",
+   "stages": [
+    "Stealth"
+   ]
+  },
+  "T1053.005": {
+   "name": "Scheduled Task",
+   "stages": [
+    "Execution",
+    "Persistence",
+    "Privilege Escalation"
+   ]
+  },
+  "T1059": {
+   "name": "Command and Scripting Interpreter",
+   "stages": [
+    "Execution"
+   ]
+  },
+  "T1059.001": {
+   "name": "PowerShell",
+   "stages": [
+    "Execution"
+   ]
+  },
+  "T1070": {
+   "name": "Indicator Removal",
+   "stages": [
+    "Stealth"
+   ]
+  },
+  "T1071": {
+   "name": "Application Layer Protocol",
+   "stages": [
+    "Command and Control"
+   ]
+  },
+  "T1078": {
+   "name": "Valid Accounts",
+   "stages": [
+    "Initial Access",
+    "Persistence",
+    "Privilege Escalation",
+    "Stealth"
+   ]
+  },
+  "T1078.004": {
+   "name": "Cloud Accounts",
+   "stages": [
+    "Initial Access",
+    "Persistence",
+    "Privilege Escalation",
+    "Stealth"
+   ]
+  },
+  "T1098": {
+   "name": "Account Manipulation",
+   "stages": [
+    "Persistence",
+    "Privilege Escalation"
+   ]
+  },
+  "T1098.001": {
+   "name": "Additional Cloud Credentials",
+   "stages": [
+    "Persistence",
+    "Privilege Escalation"
+   ]
+  },
+  "T1098.003": {
+   "name": "Additional Cloud Roles",
+   "stages": [
+    "Persistence",
+    "Privilege Escalation"
+   ]
+  },
+  "T1105": {
+   "name": "Ingress Tool Transfer",
+   "stages": [
+    "Command and Control"
+   ]
+  },
+  "T1110": {
+   "name": "Brute Force",
+   "stages": [
+    "Credential Access"
+   ]
+  },
+  "T1190": {
+   "name": "Exploit Public-Facing Application",
+   "stages": [
+    "Initial Access"
+   ]
+  },
+  "T1218": {
+   "name": "System Binary Proxy Execution",
+   "stages": [
+    "Stealth"
+   ]
+  },
+  "T1218.010": {
+   "name": "Regsvr32",
+   "stages": [
+    "Stealth"
+   ]
+  },
+  "T1490": {
+   "name": "Inhibit System Recovery",
+   "stages": [
+    "Impact"
+   ]
+  },
+  "T1543.003": {
+   "name": "Windows Service",
+   "stages": [
+    "Persistence",
+    "Privilege Escalation"
+   ]
+  },
+  "T1550.001": {
+   "name": "Application Access Token",
+   "stages": [
+    "Lateral Movement"
+   ]
+  },
+  "T1569.002": {
+   "name": "Service Execution",
+   "stages": [
+    "Execution"
+   ]
+  },
+  "T1573": {
+   "name": "Encrypted Channel",
+   "stages": [
+    "Command and Control"
+   ]
+  },
+  "T1595.002": {
+   "name": "Vulnerability Scanning",
+   "stages": [
+    "Reconnaissance"
+   ]
+  },
+  "T1595.003": {
+   "name": "Wordlist Scanning",
+   "stages": [
+    "Reconnaissance"
+   ]
+  },
+  "T1685.002": {
+   "name": "Disable or Modify Cloud Log",
+   "stages": [
+    "Defense Impairment"
+   ]
+  },
+  "T1685.005": {
+   "name": "Clear Windows Event Logs",
+   "stages": [
+    "Defense Impairment"
+   ]
+  },
+  "T1698": {
+   "name": "Indirect Prompt Injection",
+   "stages": [
+    "Execution"
+   ]
+  }
+ }
+}
